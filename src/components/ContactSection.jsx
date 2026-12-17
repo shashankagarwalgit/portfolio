@@ -1,219 +1,297 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import EmailIcon from '@mui/icons-material/Email';
+import { motion as Motion } from 'framer-motion';
+import EmailRoundedIcon from '@mui/icons-material/EmailRounded';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import GitHubIcon from '@mui/icons-material/GitHub';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import CheckIcon from '@mui/icons-material/Check';
-import SendIcon from '@mui/icons-material/Send';
-import LanguageIcon from '@mui/icons-material/Language';
+import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded';
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
+import SendRoundedIcon from '@mui/icons-material/SendRounded';
+import LanguageRoundedIcon from '@mui/icons-material/LanguageRounded';
+import ConnectWithoutContactRoundedIcon from '@mui/icons-material/ConnectWithoutContactRounded';
+import ArrowOutwardRoundedIcon from '@mui/icons-material/ArrowOutwardRounded';
+import { M3SectionHeader, M3Button, M3IconButton } from './M3Primitives';
 
-const ContactSection = ({ personalData }) => {
+const ContactSection = ({ personalData, onNotify }) => {
   const [copied, setCopied] = useState(false);
   const [formState, setFormState] = useState({ name: '', email: '', message: '' });
-  const [submitted, setSubmitted] = useState(false);
+  const [submittedData, setSubmittedData] = useState(null);
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText(personalData.email);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(personalData.email);
+      setCopied(true);
+      onNotify?.(`Copied ${personalData.email}`);
+      setTimeout(() => setCopied(false), 2400);
+    } catch {
+      onNotify?.(`Email: ${personalData.email}`);
+    }
+  };
+
+  const buildMailtoHref = (data) => {
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${data.name}`);
+    const body = encodeURIComponent(
+      `Name: ${data.name}\nEmail: ${data.email}\n\nMessage:\n${data.message}`
+    );
+    return `mailto:${personalData.email}?subject=${subject}&body=${body}`;
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!formState.name || !formState.email || !formState.message) return;
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
-      setFormState({ name: '', email: '', message: '' });
-    }, 4000);
+    const trimmed = {
+      name: formState.name.trim(),
+      email: formState.email.trim(),
+      message: formState.message.trim(),
+    };
+    if (!trimmed.name || !trimmed.email || !trimmed.message) return;
+
+    setSubmittedData(trimmed);
+    onNotify?.('Message prepared — choose Open Email App or Copy');
+  };
+
+  const handleCopyMessage = async () => {
+    if (!submittedData) return;
+    const text = `To: ${personalData.email}\nFrom: ${submittedData.name} (${submittedData.email})\n\n${submittedData.message}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      onNotify?.('Message copied to clipboard');
+    } catch {
+      onNotify?.('Unable to access clipboard');
+    }
+  };
+
+  const handleReset = () => {
+    setSubmittedData(null);
+    setFormState({ name: '', email: '', message: '' });
   };
 
   return (
-    <section id="contact" className="py-24 relative z-10">
-      <div className="max-w-5xl mx-auto px-6">
-        
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <span className="text-xs font-bold uppercase tracking-widest text-slate-300 bg-white/5 px-4 py-1.5 rounded-full border border-white/10 backdrop-blur-xl">
-              Get In Touch
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-4 text-gradient-apple">
-              Let's Connect
-            </h2>
-            <p className="text-slate-400 mt-4 text-base">
-              Whether you have an engineering inquiry, software project, or professional collaboration — feel free to reach out.
-            </p>
-          </motion.div>
-        </div>
+    <section id="contact" className="pt-20 pb-28 md:pb-14 sm:pt-24 relative z-10">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6">
+        <M3SectionHeader
+          eyebrow="Get In Touch"
+          icon={ConnectWithoutContactRoundedIcon}
+          title="Let's Connect"
+          subtitle="Whether you have an engineering inquiry, software project, or professional collaboration — feel free to reach out."
+        />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          
-          {/* Left Info & Quick Copy Box */}
-          <motion.div
-            initial={{ opacity: 0, x: -30, scale: 0.97 }}
-            whileInView={{ opacity: 1, x: 0, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 liquid-glass-card p-8 flex flex-col justify-between"
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
+          {/* Left Tonal Contact Info Card */}
+          <Motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.12 }}
+            transition={{ duration: 0.55, ease: [0.05, 0.7, 0.1, 1] }}
+            className="lg:col-span-5 m3-card-elevated p-6 sm:p-8 flex flex-col justify-between"
           >
             <div>
-              <h3 className="text-2xl font-bold text-white mb-4">Contact Information</h3>
-              <p className="text-slate-300 text-sm leading-relaxed mb-8">
-                Feel free to email me directly or connect through professional networks.
+              <h3 className="font-display text-xl sm:text-2xl font-bold text-[var(--md-sys-color-on-surface)] mb-2">
+                Contact Information
+              </h3>
+              <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] leading-relaxed mb-6">
+                Reach out directly via email or connect through professional platforms.
               </p>
 
               {/* Quick Copy Email Box */}
-              <div className="p-4 rounded-2xl bg-white/5 border border-white/10 mb-8 backdrop-blur-xl">
-                <p className="text-xs font-semibold text-slate-400 mb-1">Direct Email Address:</p>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-slate-200 select-all truncate">
+              <div className="p-4 rounded-2xl bg-[var(--md-sys-color-surface-container-lowest)] border border-[var(--md-sys-color-outline-variant)] mb-6">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)] mb-1">
+                  Direct Email
+                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono-tech text-xs sm:text-sm font-semibold text-[var(--md-sys-color-on-surface)] select-all truncate">
                     {personalData.email}
                   </span>
-                  <button
+                  <M3IconButton
                     onClick={handleCopyEmail}
-                    className="ml-2 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-all shrink-0"
+                    ariaLabel="Copy email address"
                     title="Copy Email"
+                    className="!w-9 !h-9 shrink-0"
                   >
-                    {copied ? <CheckIcon className="w-4 h-4 text-emerald-400" /> : <ContentCopyIcon className="w-4 h-4" />}
-                  </button>
+                    {copied ? (
+                      <CheckRoundedIcon sx={{ fontSize: 17, color: 'var(--md-sys-color-primary)' }} />
+                    ) : (
+                      <ContentCopyRoundedIcon sx={{ fontSize: 17 }} />
+                    )}
+                  </M3IconButton>
                 </div>
               </div>
 
-              {/* Social Channels */}
-              <div className="space-y-3">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Connect Online:</p>
-                
-                <a
-                  href={`mailto:${personalData.email}`}
-                  className="flex items-center space-x-3 p-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 hover:text-white transition-all group"
-                >
-                  <div className="w-9 h-9 rounded-xl bg-white/10 text-white flex items-center justify-center group-hover:scale-105 transition-transform">
-                    <EmailIcon className="w-5 h-5" />
-                  </div>
-                  <span className="text-sm font-medium">Send Direct Email</span>
-                </a>
+              {/* Channel List */}
+              <div className="space-y-2.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)] mb-2">
+                  Connect Online
+                </p>
 
-                <a
-                  href={personalData.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center space-x-3 p-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 hover:text-white transition-all group"
-                >
-                  <div className="w-9 h-9 rounded-xl bg-white/10 text-white flex items-center justify-center group-hover:scale-105 transition-transform">
-                    <LinkedInIcon className="w-5 h-5" />
-                  </div>
-                  <span className="text-sm font-medium">LinkedIn Profile</span>
-                </a>
-
-                <a
-                  href={personalData.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center space-x-3 p-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 hover:text-white transition-all group"
-                >
-                  <div className="w-9 h-9 rounded-xl bg-white/10 text-white flex items-center justify-center group-hover:scale-105 transition-transform">
-                    <GitHubIcon className="w-5 h-5" />
-                  </div>
-                  <span className="text-sm font-medium">GitHub Repositories</span>
-                </a>
-
-                <a
-                  href={personalData.domain}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center space-x-3 p-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 hover:text-white transition-all group"
-                >
-                  <div className="w-9 h-9 rounded-xl bg-white/10 text-white flex items-center justify-center group-hover:scale-105 transition-transform">
-                    <LanguageIcon className="w-5 h-5" />
-                  </div>
-                  <span className="text-sm font-medium">Personal Domain (shashankag.co.in)</span>
-                </a>
+                {[
+                  {
+                    label: 'Send Direct Email',
+                    sub: personalData.email,
+                    href: `mailto:${personalData.email}`,
+                    Icon: EmailRoundedIcon,
+                    external: false,
+                    tone: 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]',
+                  },
+                  {
+                    label: 'LinkedIn Profile',
+                    sub: 'linkedin.com/in/shashankagarwalme',
+                    href: personalData.linkedin,
+                    Icon: LinkedInIcon,
+                    external: true,
+                    tone: 'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]',
+                  },
+                  {
+                    label: 'GitHub Repositories',
+                    sub: 'github.com/shashankagarwalgit',
+                    href: personalData.github,
+                    Icon: GitHubIcon,
+                    external: true,
+                    tone: 'bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)]',
+                  },
+                  {
+                    label: 'Personal Domain',
+                    sub: 'shashankag.co.in',
+                    href: personalData.domain,
+                    Icon: LanguageRoundedIcon,
+                    external: true,
+                    tone: 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]',
+                  },
+                ].map((channel) => (
+                  <a
+                    key={channel.label}
+                    href={channel.href}
+                    target={channel.external ? '_blank' : undefined}
+                    rel={channel.external ? 'noopener noreferrer' : undefined}
+                    className="m3-state-layer flex items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--md-sys-color-surface-container-lowest)]/80 border border-[var(--md-sys-color-outline-variant)]/60 hover:border-[var(--md-sys-color-primary)]/40 transition-colors group"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 relative z-10">
+                      <div
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${channel.tone}`}
+                      >
+                        {React.createElement(channel.Icon, { sx: { fontSize: 19 } })}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-[var(--md-sys-color-on-surface)] leading-tight">
+                          {channel.label}
+                        </p>
+                        <p className="text-[11px] text-[var(--md-sys-color-on-surface-variant)] truncate">
+                          {channel.sub}
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowOutwardRoundedIcon
+                      sx={{ fontSize: 17 }}
+                      className="text-[var(--md-sys-color-on-surface-variant)] relative z-10 shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                    />
+                  </a>
+                ))}
               </div>
             </div>
-          </motion.div>
+          </Motion.div>
 
-          {/* Right Form Box */}
-          <motion.div
-            initial={{ opacity: 0, x: 30, scale: 0.97 }}
-            whileInView={{ opacity: 1, x: 0, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 liquid-glass-card p-8"
+          {/* Right Outlined M3 Form Card */}
+          <Motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.12 }}
+            transition={{ duration: 0.55, delay: 0.08, ease: [0.05, 0.7, 0.1, 1] }}
+            className="lg:col-span-7 m3-card-outlined p-6 sm:p-8 flex flex-col justify-between"
           >
-            <h3 className="text-2xl font-bold text-white mb-2">Send a Message</h3>
-            <p className="text-slate-400 text-sm mb-6">Fill in your details below and I'll get back to you promptly.</p>
+            <div>
+              <h3 className="font-display text-xl sm:text-2xl font-bold text-[var(--md-sys-color-on-surface)] mb-1.5">
+                Send a Message
+              </h3>
+              <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] mb-7">
+                Compose a message below to prepare a pre-filled email or copy directly.
+              </p>
 
-            {submitted ? (
-              <div className="p-8 rounded-2xl bg-white/5 border border-white/20 text-center space-y-3">
-                <div className="w-12 h-12 rounded-full bg-white/10 text-white mx-auto flex items-center justify-center">
-                  <CheckIcon className="w-6 h-6" />
+              {submittedData ? (
+                <div className="p-6 sm:p-7 rounded-3xl bg-[var(--md-sys-color-surface-container-low)] border border-[var(--md-sys-color-outline-variant)] text-center space-y-4">
+                  <div className="w-12 h-12 rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] mx-auto flex items-center justify-center">
+                    <CheckRoundedIcon sx={{ fontSize: 24 }} />
+                  </div>
+                  <div>
+                    <h4 className="font-display text-lg font-bold text-[var(--md-sys-color-on-surface)]">
+                      Message Ready to Send
+                    </h4>
+                    <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] mt-1">
+                      Launch your default email app with everything pre-filled, or copy your formatted message.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                    <M3Button variant="filled" size="md" href={buildMailtoHref(submittedData)}>
+                      <EmailRoundedIcon sx={{ fontSize: 18 }} />
+                      <span>Open Email App</span>
+                    </M3Button>
+                    <M3Button variant="tonal" size="md" onClick={handleCopyMessage}>
+                      <ContentCopyRoundedIcon sx={{ fontSize: 17 }} />
+                      <span>Copy Message</span>
+                    </M3Button>
+                    <M3Button variant="text" size="md" onClick={handleReset}>
+                      Edit / New
+                    </M3Button>
+                  </div>
                 </div>
-                <h4 className="text-lg font-bold text-white">Message Sent Successfully!</h4>
-                <p className="text-sm text-slate-300">Thank you for reaching out. I will respond to your message shortly.</p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Your Name</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="John Doe"
-                    value={formState.name}
-                    onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                    className="w-full px-4 py-3 rounded-2xl bg-white/5 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-white focus:ring-1 focus:ring-white transition-all text-sm backdrop-blur-xl"
-                  />
-                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  <div className="m3-field-group">
+                    <input
+                      id="contact-name"
+                      type="text"
+                      required
+                      placeholder=" "
+                      value={formState.name}
+                      onChange={(e) => setFormState({ ...formState, name: e.target.value })}
+                      className="m3-field-input"
+                    />
+                    <label htmlFor="contact-name" className="m3-field-label">
+                      Your Name
+                    </label>
+                  </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Email Address</label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="john@example.com"
-                    value={formState.email}
-                    onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                    className="w-full px-4 py-3 rounded-2xl bg-white/5 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-white focus:ring-1 focus:ring-white transition-all text-sm backdrop-blur-xl"
-                  />
-                </div>
+                  <div className="m3-field-group">
+                    <input
+                      id="contact-email"
+                      type="email"
+                      required
+                      placeholder=" "
+                      value={formState.email}
+                      onChange={(e) => setFormState({ ...formState, email: e.target.value })}
+                      className="m3-field-input"
+                    />
+                    <label htmlFor="contact-email" className="m3-field-label">
+                      Email Address
+                    </label>
+                  </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">Your Message</label>
-                  <textarea
-                    rows={4}
-                    required
-                    placeholder="Hello Shashank, I'd like to discuss..."
-                    value={formState.message}
-                    onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                    className="w-full px-4 py-3 rounded-2xl bg-white/5 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-white focus:ring-1 focus:ring-white transition-all text-sm backdrop-blur-xl resize-none"
-                  />
-                </div>
+                  <div className="m3-field-group">
+                    <textarea
+                      id="contact-message"
+                      rows={5}
+                      required
+                      placeholder=" "
+                      value={formState.message}
+                      onChange={(e) => setFormState({ ...formState, message: e.target.value })}
+                      className="m3-field-input resize-none"
+                    />
+                    <label htmlFor="contact-message" className="m3-field-label">
+                      Your Message
+                    </label>
+                  </div>
 
-                <button
-                  type="submit"
-                  className="w-full glass-button-primary py-3.5 text-sm flex items-center justify-center space-x-2 font-semibold"
-                >
-                  <span>Send Message</span>
-                  <SendIcon className="w-4 h-4" />
-                </button>
-              </form>
-            )}
-          </motion.div>
-
+                  <M3Button type="submit" variant="filled" size="lg" className="w-full">
+                    <span>Compose &amp; Send</span>
+                    <SendRoundedIcon sx={{ fontSize: 18 }} />
+                  </M3Button>
+                </form>
+              )}
+            </div>
+          </Motion.div>
         </div>
 
-        {/* Footer info: strictly © 2026 Shashank Agarwal. */}
-        <div className="mt-20 pt-8 border-t border-white/10 text-center text-sm font-medium text-slate-400">
+        {/* Footer */}
+        <footer className="mt-16 pt-8 border-t border-[var(--md-sys-color-outline-variant)]/70 text-center text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">
           <p>© 2026 Shashank Agarwal.</p>
-        </div>
-
+        </footer>
       </div>
     </section>
   );

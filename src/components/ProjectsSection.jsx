@@ -1,145 +1,204 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import LaunchIcon from '@mui/icons-material/Launch';
+import { motion as Motion, AnimatePresence } from 'framer-motion';
+import LaunchRoundedIcon from '@mui/icons-material/LaunchRounded';
 import GitHubIcon from '@mui/icons-material/GitHub';
-import StarIcon from '@mui/icons-material/Star';
+import StarRoundedIcon from '@mui/icons-material/StarRounded';
+import AppsRoundedIcon from '@mui/icons-material/AppsRounded';
+import LinkRoundedIcon from '@mui/icons-material/LinkRounded';
+import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
+import PaletteRoundedIcon from '@mui/icons-material/PaletteRounded';
+import { M3SectionHeader, M3FilterChip, M3Button, M3IconButton } from './M3Primitives';
 
-const ProjectsSection = ({ projectsData, personalData }) => {
+const ProjectVisualHeader = ({ project }) => {
+  if (project.id === 'shactws') {
+    return (
+      <div className="h-36 rounded-[20px] bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)] p-4 flex flex-col justify-between overflow-hidden relative mb-5">
+        <div className="flex items-center justify-between">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[var(--md-sys-color-surface-container-lowest)]/85 text-[var(--md-sys-color-on-surface)]">
+            <LinkRoundedIcon sx={{ fontSize: 13 }} />
+            sha.ct.ws
+          </span>
+          <span className="w-6 h-6 rounded-full bg-[var(--md-sys-color-primary)]/20" />
+        </div>
+        <div className="space-y-1.5">
+          <div className="h-2.5 w-3/4 rounded-full bg-[var(--md-sys-color-primary)]/35" />
+          <div className="flex gap-2">
+            <div className="h-6 w-20 rounded-full bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)] text-[10px] font-bold flex items-center justify-center">
+              Bio Hub
+            </div>
+            <div className="h-6 w-16 rounded-full bg-[var(--md-sys-color-surface-container-lowest)]/75" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (project.id === 'codewith') {
+    return (
+      <div className="h-36 rounded-[20px] bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)] p-4 flex flex-col justify-between overflow-hidden relative mb-5">
+        <div className="flex items-center justify-between">
+          <span className="font-mono-tech text-[11px] font-bold px-2.5 py-1 rounded-full bg-[var(--md-sys-color-surface-container-lowest)]/85 text-[var(--md-sys-color-on-surface)]">
+            notebook.js
+          </span>
+          <span className="w-7 h-7 rounded-full bg-[var(--md-sys-color-tertiary)] text-[var(--md-sys-color-on-tertiary)] flex items-center justify-center">
+            <PlayArrowRoundedIcon sx={{ fontSize: 16 }} />
+          </span>
+        </div>
+        <div className="rounded-xl bg-[var(--md-sys-color-surface-container-lowest)]/80 text-[var(--md-sys-color-on-surface)] p-2.5 font-mono-tech text-[10px] leading-relaxed">
+          <span className="text-[var(--md-sys-color-tertiary)] font-bold">const</span> out = run(cell);
+          <br />
+          <span className="opacity-70">// &gt; Executed smoothly</span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="h-36 rounded-[20px] bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)] p-4 flex flex-col justify-between overflow-hidden relative mb-5">
+      <div className="flex items-center justify-between">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[var(--md-sys-color-surface-container-lowest)]/85 text-[var(--md-sys-color-on-surface)]">
+          <PaletteRoundedIcon sx={{ fontSize: 13 }} />
+          Material You
+        </span>
+        <div className="flex -space-x-1.5">
+          <span className="w-5 h-5 rounded-full bg-[var(--md-sys-color-primary)] border border-white/60" />
+          <span className="w-5 h-5 rounded-full bg-[var(--md-sys-color-secondary)] border border-white/60" />
+          <span className="w-5 h-5 rounded-full bg-[var(--md-sys-color-tertiary)] border border-white/60" />
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        <div className="h-9 rounded-xl bg-[var(--md-sys-color-primary)]/80" />
+        <div className="h-9 rounded-xl bg-[var(--md-sys-color-surface-container-lowest)]/85" />
+        <div className="h-9 rounded-xl bg-[var(--md-sys-color-tertiary)]/75" />
+      </div>
+    </div>
+  );
+};
+
+const ProjectsSection = ({ projectsData }) => {
   const [filterCategory, setFilterCategory] = useState('All');
 
   const categories = ['All', 'Web Platform', 'Developer Tool', 'Portfolio App'];
 
-  const filteredProjects = filterCategory === 'All'
-    ? projectsData
-    : projectsData.filter(p => p.category === filterCategory);
+  const filteredProjects =
+    filterCategory === 'All'
+      ? projectsData
+      : projectsData.filter((p) => p.category === filterCategory);
 
   return (
-    <section id="projects" className="py-24 relative z-10">
-      <div className="max-w-6xl mx-auto px-6">
-        
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <span className="text-xs font-bold uppercase tracking-widest text-cyan-400 bg-cyan-400/10 px-4 py-1.5 rounded-full border border-cyan-400/20">
-              Featured Innovations
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-4 text-gradient-apple">
-              Web Applications & Open Source
-            </h2>
-            <p className="text-slate-300 mt-4 text-base">
-              A curated selection of live, production-grade applications built for speed, performance, and user engagement.
-            </p>
-          </motion.div>
-        </div>
+    <section id="projects" className="py-20 sm:py-24 relative z-10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <M3SectionHeader
+          eyebrow="Featured Innovations"
+          icon={AppsRoundedIcon}
+          title="Web Applications & Open Source"
+          subtitle="Production web applications and developer tools engineered for clarity, speed, and cross-platform reliability."
+        />
 
-        {/* Category Filters */}
-        <div className="flex flex-wrap justify-center gap-2 mb-12">
+        {/* Category Filter Chips */}
+        <div className="flex flex-wrap justify-center gap-2 mb-10 sm:mb-12">
           {categories.map((cat) => (
-            <button
+            <M3FilterChip
               key={cat}
+              label={cat}
+              selected={filterCategory === cat}
               onClick={() => setFilterCategory(cat)}
-              className={`px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 ${
-                filterCategory === cat
-                  ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-[0_0_20px_rgba(34,211,238,0.4)] border border-cyan-400/40'
-                  : 'bg-white/5 text-slate-400 border border-white/10 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              {cat}
-            </button>
+            />
           ))}
         </div>
 
         {/* Project Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
           <AnimatePresence mode="popLayout">
             {filteredProjects.map((project, idx) => (
-              <motion.div
+              <Motion.article
                 key={project.id}
                 layout
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.4, delay: idx * 0.1 }}
-                className="glass-card glass-card-hover p-7 flex flex-col justify-between group relative overflow-hidden"
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                viewport={{ once: true, amount: 0.12 }}
+                transition={{
+                  duration: 0.45,
+                  delay: Math.min(idx * 0.08, 0.24),
+                  ease: [0.05, 0.7, 0.1, 1],
+                }}
+                className="m3-card-elevated p-5 sm:p-6 flex flex-col justify-between group"
               >
-                {/* Background ambient glow on hover */}
-                <div className="absolute -right-20 -top-20 w-40 h-40 rounded-full bg-cyan-500/20 blur-3xl group-hover:bg-sky-400/30 transition-all duration-500 pointer-events-none" />
-
                 <div>
-                  {/* Card Header: Featured Star & Category Badge */}
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-xs font-semibold px-3 py-1 rounded-full bg-white/5 border border-white/10 text-cyan-300">
+                  {/* Live Material 3 Mini-Wireframe Header */}
+                  <ProjectVisualHeader project={project} />
+
+                  {/* Category & Featured Pills */}
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]">
                       {project.category}
                     </span>
                     {project.featured && (
-                      <span className="flex items-center space-x-1 text-xs font-semibold text-amber-400 bg-amber-400/10 px-2.5 py-1 rounded-full border border-amber-400/20">
-                        <StarIcon className="w-3.5 h-3.5" />
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)]">
+                        <StarRoundedIcon sx={{ fontSize: 13 }} />
                         <span>Featured</span>
                       </span>
                     )}
                   </div>
 
-                  {/* Project Title & Subtitle */}
-                  <h3 className="text-2xl font-bold text-white group-hover:text-cyan-300 transition-colors">
+                  {/* Title & Subtitle */}
+                  <h3 className="font-display text-xl font-bold text-[var(--md-sys-color-on-surface)] group-hover:text-[var(--md-sys-color-primary)] transition-colors">
                     {project.title}
                   </h3>
-                  <p className="text-xs font-semibold text-sky-400 mt-1 mb-3">
+                  <p className="text-xs font-semibold text-[var(--md-sys-color-primary)] mt-0.5 mb-3">
                     {project.subtitle}
                   </p>
 
                   {/* Description */}
-                  <p className="text-slate-300 text-sm leading-relaxed mb-6">
+                  <p className="text-sm text-[var(--md-sys-color-on-surface-variant)] leading-relaxed mb-5">
                     {project.description}
                   </p>
                 </div>
 
                 <div>
-                  {/* Tech Tags */}
-                  <div className="flex flex-wrap gap-1.5 mb-6 pt-4 border-t border-white/10">
-                    {project.tags.map((tag, tIdx) => (
+                  {/* Tech Stack Chips */}
+                  <div className="flex flex-wrap gap-1.5 mb-5 pt-4 border-t border-[var(--md-sys-color-outline-variant)]/60">
+                    {project.tags.map((tag) => (
                       <span
-                        key={tIdx}
-                        className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10"
+                        key={tag}
+                        className="text-[11px] font-medium px-2.5 py-0.5 rounded-lg bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
                       >
                         {tag}
                       </span>
                     ))}
                   </div>
 
-                  {/* Action Link Buttons */}
-                  <div className="flex items-center space-x-3">
-                    <a
+                  {/* Actions */}
+                  <div className="flex items-center gap-2.5">
+                    <M3Button
+                      variant="filled"
+                      size="sm"
                       href={project.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="glass-button-primary px-4 py-2 text-xs flex-1 flex items-center justify-center space-x-2"
+                      className="flex-1"
                     >
                       <span>Visit Live Site</span>
-                      <LaunchIcon className="w-3.5 h-3.5" />
-                    </a>
+                      <LaunchRoundedIcon sx={{ fontSize: 15 }} />
+                    </M3Button>
 
-                    <a
+                    <M3IconButton
                       href={project.github}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-all shrink-0"
-                      aria-label="GitHub Repository"
+                      variant="outlined"
+                      ariaLabel={`${project.title} GitHub`}
+                      title="View on GitHub"
                     >
-                      <GitHubIcon className="w-4 h-4" />
-                    </a>
+                      <GitHubIcon sx={{ fontSize: 19 }} />
+                    </M3IconButton>
                   </div>
                 </div>
-
-              </motion.div>
+              </Motion.article>
             ))}
           </AnimatePresence>
         </div>
-
       </div>
     </section>
   );

@@ -1,30 +1,63 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/s.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Shashank Agarwal | Chemical Engineer & Full Stack Web Developer</title>
-    <meta name="description" content="Personal portfolio of Shashank Agarwal - Chemical Engineer & Full Stack Web Developer. Showcasing engineering expertise, web applications, and software innovations." />
-    <meta name="keywords" content="Shashank Agarwal, Chemical Engineer, Full Stack Web Developer, React 19, JavaScript, IOCL Refinery, Aspen HYSYS, Portfolio" />
+    <link rel="icon" type="image/png" href="/s.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#F8F9FD" id="theme-color-meta" />
+    <title>Shashank Agarwal | Chemical Engineer &amp; Full Stack Web Developer</title>
+    <meta
+      name="description"
+      content="Personal portfolio of Shashank Agarwal - Executive Trainee at NPCIL (Scientific Officer Grade 'C' track), Chemical Engineer, and Full Stack Web Developer."
+    />
+    <meta
+      name="keywords"
+      content="Shashank Agarwal, Chemical Engineer, NPCIL, Reliance Industries, IOCL Mathura, Full Stack Web Developer, React 19, Material 3, Portfolio"
+    />
     <meta name="author" content="Shashank Agarwal" />
-    <meta name="google-adsense-account" content="ca-pub-8001910633933056">
-    
-    <!-- Open Graph / Social Media -->
-    <meta property="og:title" content="Shashank Agarwal | Chemical Engineer & Web Developer" />
-    <meta property="og:description" content="Explore personal portfolio of Shashank Agarwal featuring Apple Glass UI, React 19 web platforms, and Chemical Engineering projects." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://shashankagarwalgit.github.io/portfolio/" />
-    <meta property="og:image" content="https://cdn.shashankag.co.in/0:/profile.jpg" />
+    <meta name="google-adsense-account" content="ca-pub-8001910633933056" />
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <link href="/src/index.css" rel="stylesheet">
+    <!-- Open Graph / Social Media -->
+    <meta property="og:title" content="Shashank Agarwal | Chemical Engineer &amp; Web Developer" />
+    <meta
+      property="og:description"
+      content="Explore the personal portfolio of Shashank Agarwal featuring a Google Material 3 experience, React 19 web platforms, and Nuclear &amp; Chemical Engineering milestones."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://shashankag.co.in/" />
+    <meta property="og:image" content="https://cdn.shashankag.workers.dev/0:/profile.jpg" />
+
+    <!-- Pre-paint Material 3 theme mode check to prevent theme flash -->
+    <script>
+      (function () {
+        try {
+          var savedMode = localStorage.getItem('m3-theme-mode');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var mode = savedMode === 'light' || savedMode === 'dark' ? savedMode : (prefersDark ? 'dark' : 'light');
+          var savedSeed = localStorage.getItem('m3-theme-seed') || 'cobalt';
+          var validSeeds = ['cobalt', 'violet', 'emerald', 'amber'];
+          if (validSeeds.indexOf(savedSeed) === -1) savedSeed = 'cobalt';
+          document.documentElement.classList.add(mode);
+          document.documentElement.setAttribute('data-theme-mode', mode);
+          document.documentElement.setAttribute('data-m3-seed', savedSeed);
+          document.documentElement.style.colorScheme = mode;
+        } catch (e) {
+          document.documentElement.classList.add('light');
+        }
+      })();
+    </script>
+
+    <!-- Google Fonts for Material 3 Expressive Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link href="/src/index.css" rel="stylesheet" />
   </head>
-  <body class="bg-[#070913] text-slate-100 antialiased font-sans">
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
